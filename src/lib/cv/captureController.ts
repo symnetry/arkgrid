@@ -303,7 +303,7 @@ export class CaptureController {
           resolved = true;
           reject(Error('captureSingleFrame timeout'));
         }
-      }, 10000);
+      }, 30000);
 
       this.onSnapshotDone = (result) => {
         if (!resolved) {

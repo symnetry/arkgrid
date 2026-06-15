@@ -67,7 +67,9 @@
         </p>
         <p>2. Press the [🖥️ Start Screen Sharing] button to share your Lost Ark game screen.</p>
         <p>3. In the game, open the gem list and click "Gems" to show the small gem interface.</p>
-        <p>4. Then click the snapshot button on the webpage, and repeat until all gems are captured.</p>
+        <p>
+          4. Then click the snapshot button on the webpage, and repeat until all gems are captured.
+        </p>
         <p>
           5. Verify the total number of collected astrogems. Once <b
             >all Order and Chaos astrogems</b
@@ -110,7 +112,7 @@
         </p>
         <p>2. 点击 [🖥️ 开始屏幕共享] 按钮来共享失落的方舟游戏画面。</p>
         <p>3. 在游戏中打开护石界面并点击"宝石"展示小护石界面。</p>
-        <p>4. 然后点击网页的截图识别，重复到截取结束。</p>
+        <p>4. 然后点击网页的"截图识别"，重复到截取结束。</p>
         <p>
           5. 确认收集的护石总数。一旦<b>秩序和混沌的所有护石</b>都已收集，点击 [✅ 应用到当前配置]
           按钮将它们保存到您的配置中。
@@ -129,7 +131,8 @@
           <li>确保游戏画面正在正确更新。</li>
           <li>
             如果用于提取护石选项的区域与实际屏幕不匹配，请将游戏分辨率设置为 "1920x1080 (16:9)"
-            并切换到 "窗口模式"。如果您正在使用 "强制 21:9 宽高比"，请禁用它。
+            并切换到 "窗口模式"。如果您正在使用 "强制 21:9 宽高比"，请禁用它。<br />
+            <b>*无法识别或者漏识别的要把显示器的分辨率也改为 "1980X1080"，缩放 "100%"。</b>
           </li>
           <li>如果提取区域的部分区域显示为红色，请尝试调高顶部的 "识别公差范围" 滑块。</li>
           <li>滚动时保持鼠标光标位于滚动条上方，以避免与护石交互。</li>

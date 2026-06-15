@@ -25,3 +25,11 @@ dist-ssr
 *.sw?
 
 python-script/
+ARKGRID_DEPLOY.md
+DEPLOYMENT_GUIDE.md
+/arkgrid/
+deploy-arkgrid.ps1
+gem2.zip
+/lostark-arkgrid-gem-locator-v2/
+vite.config.arkgrid.ts
+\345\245\263\345\267\253.json

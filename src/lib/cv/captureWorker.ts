@@ -3,7 +3,7 @@ import type { CV } from '@techstark/opencv-js';
 import type { GemRecognitionLocale } from '../constants/enums';
 import { type ArkGridGem, determineGemGradeByGem } from '../models/arkGridGems';
 import type { MatchingAtlas } from './atlas';
-import { getCv, initOpenCv, destroyOpenCv } from './cvRuntime';
+import { destroyOpenCv, getCv, initOpenCv } from './cvRuntime';
 import { showMatch } from './debug';
 import { type KeyOptionLevel, type KeyOptionString, loadGemAsset } from './matStore';
 import { type MatchingResult, getBestMatch } from './matcher';
@@ -75,7 +75,7 @@ class FrameProcessor {
     anchor: 0.95,
     gemAttr: 0.8,
     gemImage: 0.72,
-    willPower: 0.65,   // 意志力阈值降低(单数字3-6，匹配难度大，失败时用默认值兜底)
+    willPower: 0.65, // 意志力阈值降低(单数字3-6，匹配难度大，失败时用默认值兜底)
     corePoint: 0.8,
     optionName: 0.8,
     optionLevel: 0.8,
@@ -95,21 +95,43 @@ class FrameProcessor {
   destroy() {
     // 释放所有 atlas 的 cv.Mat（每组语言 × 6类 atlas）
     if (this.loadedAsset) {
-      const { atlasAnchorByLocale, atlasGemAttr, altasGemImage, atlasWillPower, atlasCorePoint, atlasOptionName, atlasOptionLevel } = this.loadedAsset;
-      for (const atlas of Object.values(atlasAnchorByLocale)) { atlas.atlas.delete(); }
-      for (const atlas of Object.values(atlasGemAttr)) { atlas.atlas.delete(); }
-      for (const atlas of Object.values(altasGemImage)) { atlas.atlas.delete(); }
-      for (const atlas of Object.values(atlasWillPower)) { atlas.atlas.delete(); }
-      for (const atlas of Object.values(atlasCorePoint)) { atlas.atlas.delete(); }
-      for (const atlas of Object.values(atlasOptionName)) { atlas.atlas.delete(); }
-      for (const atlas of Object.values(atlasOptionLevel)) { atlas.atlas.delete(); }
+      const {
+        atlasAnchorByLocale,
+        atlasGemAttr,
+        altasGemImage,
+        atlasWillPower,
+        atlasCorePoint,
+        atlasOptionName,
+        atlasOptionLevel,
+      } = this.loadedAsset;
+      for (const atlas of Object.values(atlasAnchorByLocale)) {
+        atlas.atlas.delete();
+      }
+      for (const atlas of Object.values(atlasGemAttr)) {
+        atlas.atlas.delete();
+      }
+      for (const atlas of Object.values(altasGemImage)) {
+        atlas.atlas.delete();
+      }
+      for (const atlas of Object.values(atlasWillPower)) {
+        atlas.atlas.delete();
+      }
+      for (const atlas of Object.values(atlasCorePoint)) {
+        atlas.atlas.delete();
+      }
+      for (const atlas of Object.values(atlasOptionName)) {
+        atlas.atlas.delete();
+      }
+      for (const atlas of Object.values(atlasOptionLevel)) {
+        atlas.atlas.delete();
+      }
       this.loadedAsset = null;
     }
     // 置空状态引用，让 GC 回收 Canvas 和 Mat
     this.previousInfo = null;
     this.cv = null;
     this.frameTimes.length = 0;
-    
+
     // 释放 OpenCV WASM 内存
     destroyOpenCv();
   }
@@ -260,11 +282,11 @@ class FrameProcessor {
 
   /**
    * 计算给定区域的差分感知哈希 (difference hash, dHash)
-   * 
+   *
    * 比 aHash 更适合文字/边缘场景：
    * - aHash 比较每个像素与全局均值 → 文字细节被平均掉
    * - dHash 比较相邻像素的梯度方向 → 保留文字笔画边缘信息
-   * 
+   *
    * 使用 Canvas getImageData 提取像素，完全绕过 OpenCV 的 ROI 操作。
    */
   private computeDHash(
@@ -594,7 +616,7 @@ class FrameProcessor {
             {
               diagLabel: `row${i}_${optIdx === 0 ? 'T' : 'B'}`,
               // 置信度边距：最佳必须明显优于第二名，否则拒绝识别
-              minConfidenceMargin: 0.03,
+              minConfidenceMargin: 0.01,
               marginRejectLabel: `lv-row${i}-${optIdx === 0 ? 'T' : 'B'}`,
             }
           );
@@ -616,12 +638,13 @@ class FrameProcessor {
         if (missing.length > 0) {
           postToMain({
             type: 'debug',
-            message: `[row ${i}] MISS: ${missing.join(', ')}` +
-            ` | gemName=${gemName?.score?.toFixed(2) ?? '-'} ` +
-            ` will=${willPower?.score?.toFixed(2) ?? '-'}` +
-            ` core=${corePoint?.score?.toFixed(2) ?? '-'}` +
-            ` optN1=${optionTop.optionName?.score?.toFixed(2) ?? '-'} optL1=${optionTop.optionLevel?.score?.toFixed(2) ?? '-'}` +
-            ` optN2=${optionBottom.optionName?.score?.toFixed(2) ?? '-'} optL2=${optionBottom.optionLevel?.score?.toFixed(2) ?? '-'}`,
+            message:
+              `[row ${i}] MISS: ${missing.join(', ')}` +
+              ` | gemName=${gemName?.score?.toFixed(2) ?? '-'} ` +
+              ` will=${willPower?.score?.toFixed(2) ?? '-'}` +
+              ` core=${corePoint?.score?.toFixed(2) ?? '-'}` +
+              ` optN1=${optionTop.optionName?.score?.toFixed(2) ?? '-'} optL1=${optionTop.optionLevel?.score?.toFixed(2) ?? '-'}` +
+              ` optN2=${optionBottom.optionName?.score?.toFixed(2) ?? '-'} optL2=${optionBottom.optionLevel?.score?.toFixed(2) ?? '-'}`,
           });
         }
 
@@ -666,11 +689,12 @@ class FrameProcessor {
             const optY = rowY + layout.optionYOffset.top;
             // 收窄区域：去掉多余padding，只保留选项名+等级的文字部分
             rowHash = this.computeDHash(
-              canvas, ctx,
+              canvas,
+              ctx,
               optNameX,
               optY,
-              layout.optionName.width + layout.optionLevel.width,    // 去掉+20余量
-              layout.optionName.height * 2 + 8                      // 用紧凑高度替代原bottom偏移
+              layout.optionName.width + layout.optionLevel.width, // 去掉+20余量
+              layout.optionName.height * 2 + 8 // 用紧凑高度替代原bottom偏移
             );
           }
           gemHashes.push(rowHash);
@@ -690,7 +714,9 @@ class FrameProcessor {
   /**
    * 公共方法：在 Debug 模式下导出当前帧的等级 ROI 区域
    */
-  exportLevelRoiDump(recognitionLocale: GemRecognitionLocale): { images: ImageBitmap[]; labels: string[] } | null {
+  exportLevelRoiDump(
+    recognitionLocale: GemRecognitionLocale
+  ): { images: ImageBitmap[]; labels: string[] } | null {
     if (!this.previousInfo) return null;
     return this.dumpLevelROIs(
       this.canvas,
@@ -714,15 +740,18 @@ class FrameProcessor {
       const rowX = anchorX + layout.row.x;
       const rowY = anchorY + layout.row.y + layout.row.stepY * i;
 
-      for (const [posIdx, [posName, yOffset]] of [['top', layout.optionYOffset.top], ['bottom', layout.optionYOffset.bottom]].entries()) {
+      for (const [posIdx, [posName, yOffset]] of [
+        ['top', layout.optionYOffset.top],
+        ['bottom', layout.optionYOffset.bottom],
+      ].entries()) {
         // 计算等级 ROI 的实际坐标（与 findBest 调用时一致）
         const isBottom = posIdx === 1;
         const useWideRoi = layout.optionLevel.fallbackX === 0;
-        const optionLevelXOffset = useWideRoi ? 0 : (
-          (isBottom && layout.optionLevel.bottomFallbackX)
+        const optionLevelXOffset = useWideRoi
+          ? 0
+          : isBottom && layout.optionLevel.bottomFallbackX
             ? layout.optionLevel.bottomFallbackX
-            : layout.optionLevel.fallbackX
-        );
+            : layout.optionLevel.fallbackX;
         const x = Math.round(rowX + layout.optionName.x + optionLevelXOffset);
         const y = Math.round(rowY + layout.optionName.y + yOffset);
         // 使用实际 ROI 尺寸（不加额外放大，方便精确检查匹配区域）
@@ -786,7 +815,11 @@ self.onmessage = async (e: MessageEvent<CaptureWorkerRequest>) => {
         // 导出等级 ROI 区域（用于重新制作模板）
         const levelDump = processor.exportLevelRoiDump(data.recognitionLocale);
         if (levelDump) {
-          postToMain({ type: 'level-roi-dump', images: levelDump.images, labels: levelDump.labels });
+          postToMain({
+            type: 'level-roi-dump',
+            images: levelDump.images,
+            labels: levelDump.labels,
+          });
         }
       }
       break;
