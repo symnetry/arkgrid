@@ -33,3 +33,5 @@ gem2.zip
 /lostark-arkgrid-gem-locator-v2/
 vite.config.arkgrid.ts
 \345\245\263\345\267\253.json
+.codebuddy/
+.vscode/
